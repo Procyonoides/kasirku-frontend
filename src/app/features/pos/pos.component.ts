@@ -3,7 +3,8 @@ import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProductService, CustomerService, TransactionService, CategoryService } from '../../core/services/api.service';
-import { Subscription } from 'rxjs';
+import { Subscription, forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { Product, Customer } from '../../shared/models';
 import { RupiahPipe } from '../../shared/pipes';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -475,6 +476,50 @@ export class PosComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.heldCarts = this.heldCarts.filter(h => h.id !== held.id);
     this.saveHeldCarts();
+    this.refreshCartProducts();
+  }
+
+  // Keranjang tertahan menyimpan salinan produk saat ditahan (bisa berhari-hari di localStorage).
+  // Segarkan harga & stok dari server supaya total di layar sama dengan yang ditagih server.
+  private refreshCartProducts() {
+    const cart = this.cart;
+    if (cart.length === 0) return;
+    const requests = cart.map(item =>
+      this.productService.getOne(item.product._id).pipe(catchError(() => of(null)))
+    );
+    forkJoin(requests).subscribe(results => {
+      if (this.cart !== cart) return; // keranjang sudah diganti sebelum respons datang
+      const changes: string[] = [];
+      const removedIds = new Set<string>();
+      const removedNames: string[] = [];
+
+      results.forEach((res, i) => {
+        const item = cart[i];
+        const fresh = res?.data;
+        if (!fresh || fresh.isActive === false || fresh.stock <= 0) {
+          removedIds.add(item.product._id);
+          removedNames.push(item.product.name);
+          return;
+        }
+        if (fresh.sellPrice !== item.product.sellPrice && !item.isCustomPrice) {
+          changes.push(`${fresh.name}: harga berubah`);
+        }
+        if (item.quantity > fresh.stock) {
+          changes.push(`${fresh.name}: jumlah dikurangi jadi ${fresh.stock} (sisa stok)`);
+          item.quantity = fresh.stock;
+        }
+        item.product = { ...item.product, ...fresh };
+        item.subtotal = item.quantity * this.getPrice(item);
+      });
+
+      if (removedIds.size) {
+        this.cart = this.cart.filter(i => !removedIds.has(i.product._id));
+        this.toastService.warning('Produk dikeluarkan dari keranjang', `${removedNames.join(', ')} sudah habis atau nonaktif.`);
+      }
+      if (changes.length) {
+        this.toastService.info('Keranjang disesuaikan', changes.join('; '));
+      }
+    });
   }
 
   deleteHeldCart(held: HeldCart, event: Event) {
@@ -579,17 +624,40 @@ export class PosComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.cart.reduce((sum, i) => sum + i.subtotal, 0);
   }
 
-  get pointsDiscount(): number {
-    return this.pointsUsed * 100;
+  // Diskon dalam Rupiah utuh, tidak pernah negatif dan tidak melebihi subtotal
+  get discountAmount(): number {
+    return Math.min(Math.max(0, Math.round(Number(this.discount) || 0)), this.subtotal);
   }
 
   // Biaya tambahan / pembulatan: hanya dihitung kalau toggle aktif
   get surchargeAmount(): number {
-    return this.showSurcharge ? Math.max(0, Number(this.surcharge) || 0) : 0;
+    return this.showSurcharge ? Math.max(0, Math.round(Number(this.surcharge) || 0)) : 0;
+  }
+
+  // Total sebelum dipotong poin
+  get totalBeforePoints(): number {
+    return this.subtotal - this.discountAmount + this.surchargeAmount;
+  }
+
+  // Poin maksimal yang boleh dipakai: tidak lebih dari saldo, dan tidak lebih dari nilai belanja
+  // (supaya poin pelanggan tidak hangus percuma saat total sudah Rp 0)
+  get maxUsablePoints(): number {
+    return Math.max(0, Math.min(this.maxPoints, Math.floor(this.totalBeforePoints / 100)));
+  }
+
+  // Poin yang benar-benar dipakai. Otomatis ikut turun kalau isi keranjang berkurang.
+  get effectivePointsUsed(): number {
+    if (!this.usePoints) return 0;
+    const requested = Math.max(0, Math.floor(Number(this.pointsUsed) || 0));
+    return Math.min(requested, this.maxUsablePoints);
+  }
+
+  get pointsDiscount(): number {
+    return this.effectivePointsUsed * 100;
   }
 
   get grandTotal(): number {
-    return Math.max(0, this.subtotal - this.discount + this.surchargeAmount - this.pointsDiscount);
+    return Math.max(0, this.totalBeforePoints - this.pointsDiscount);
   }
 
   // Total modal (harga beli) semua barang di keranjang
@@ -691,13 +759,13 @@ export class PosComponent implements OnInit, AfterViewInit, OnDestroy {
     this.usePoints = false;
   }
 
+  // Centang "pakai poin": langsung isi dengan jumlah maksimal yang masuk akal
+  toggleUsePoints() {
+    this.pointsUsed = this.usePoints ? this.maxUsablePoints : 0;
+  }
+
   validatePoints() {
-    if (this.pointsUsed > this.maxPoints) {
-      this.pointsUsed = this.maxPoints;
-    }
-    if (this.pointsUsed < 0) {
-      this.pointsUsed = 0;
-    }
+    this.pointsUsed = Math.min(Math.max(0, Math.floor(Number(this.pointsUsed) || 0)), this.maxUsablePoints);
   }
 
   checkout() {
@@ -722,11 +790,11 @@ export class PosComponent implements OnInit, AfterViewInit, OnDestroy {
         return base;
       }),
       paymentMethod: this.paymentMethod,
-      discountPercent: this.subtotal > 0 ? (this.discount / this.subtotal) * 100 : 0,
+      discountAmount: this.discountAmount, // nominal Rupiah (bukan persen) supaya tidak ada selisih pembulatan
       surcharge: this.surchargeAmount,
       amountPaid: this.paymentMethod === 'tunai' ? this.amountPaid : this.grandTotal,
       notes: finalNotes,
-      pointsUsed: this.pointsUsed
+      pointsUsed: this.effectivePointsUsed
     };
     if (this.selectedCustomer?._id) {
       payload.customerId = this.selectedCustomer._id;

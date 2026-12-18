@@ -447,9 +447,9 @@
                               <div class="form-check mb-2">
                                 <input class="form-check-input" type="checkbox" id="usePoints"
                                   [(ngModel)]="usePoints"
-                                  (change)="pointsUsed = usePoints ? maxPoints : 0" />
+                                  (change)="toggleUsePoints()" />
                                   <label class="form-check-label small fw-semibold" for="usePoints">
-                                    Gunakan semua poin
+                                    Pakai poin (maks. {{ maxUsablePoints }} untuk belanja ini)
                                   </label>
                                 </div>
                                 @if (usePoints) {
@@ -457,7 +457,7 @@
                                     <div class="input-group input-group-sm">
                                       <span class="input-group-text">Poin</span>
                                       <input type="number" class="form-control" [(ngModel)]="pointsUsed"
-                                        min="0" [max]="maxPoints" (change)="validatePoints()" />
+                                        min="0" [max]="maxUsablePoints" (change)="validatePoints()" />
                                       </div>
                                       <div class="small text-success mt-1 fw-semibold">
                                         <i class="bi bi-check-circle me-1"></i>Diskon: {{ pointsDiscount | rupiah }}
@@ -473,10 +473,10 @@
                                 <span>Subtotal</span>
                                 <span>{{ subtotal | rupiah }}</span>
                               </div>
-                              @if (discount > 0) {
+                              @if (discountAmount > 0) {
                                 <div class="total-row">
                                   <span class="text-success">Diskon</span>
-                                  <span class="text-success">- {{ discount | rupiah }}</span>
+                                  <span class="text-success">- {{ discountAmount | rupiah }}</span>
                                 </div>
                               }
                               @if (surchargeAmount > 0) {
