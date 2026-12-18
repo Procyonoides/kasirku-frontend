@@ -3,12 +3,11 @@ import { CommonModule, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../../core/services/api.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
     selector: 'app-user-management',
-    imports: [CommonModule, FormsModule, NgClass, ConfirmDialogComponent, LoadingSpinnerComponent],
+    imports: [CommonModule, FormsModule, NgClass, ConfirmDialogComponent],
     templateUrl: './user-management.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './user-management.component.css'

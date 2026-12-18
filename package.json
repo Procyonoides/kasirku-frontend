@@ -3,9 +3,14 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "icons": "node scripts/icons-subset.js",
+    "prestart": "npm run icons --silent",
     "start": "ng serve",
+    "prestart:lan": "npm run icons --silent",
     "start:lan": "ng serve --host 0.0.0.0",
+    "prebuild": "npm run icons --silent",
     "build": "ng build",
+    "prewatch": "npm run icons --silent",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

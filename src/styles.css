@@ -603,13 +603,6 @@ app-reports .table td {
 [data-theme="dark"] .notif-habis { background: #450a0a !important; color: #fca5a5 !important; }
 [data-theme="dark"] .notif-menipis { background: #422006 !important; color: #fcd34d !important; }
 
-/* ── Finance / Keuangan ── */
-[data-theme="dark"] .change-display {
-  background: #14532d !important;
-  border-color: #166534 !important;
-  color: #86efac !important;
-}
-
 /* ── Profile / Settings forms ── */
 [data-theme="dark"] .profile-card,
 [data-theme="dark"] .settings-card {

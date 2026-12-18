@@ -1,5 +1,4 @@
 import { Component, OnInit, AfterViewInit, OnDestroy, HostListener, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
-import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProductService, CustomerService, TransactionService, CategoryService } from '../../core/services/api.service';
@@ -40,7 +39,7 @@ interface HeldCart {
 
 @Component({
     selector: 'app-pos',
-    imports: [FormsModule, RupiahPipe, ImageUrlPipe, NgClass, ConfirmDialogComponent],
+    imports: [FormsModule, RupiahPipe, ImageUrlPipe, ConfirmDialogComponent],
     templateUrl: './pos.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './pos.component.css'

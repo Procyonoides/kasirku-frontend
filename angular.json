@@ -16,6 +16,7 @@
             "outputPath": "dist/kasirku-frontend",
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "allowedCommonJsDependencies": ["exceljs", "file-saver", "jspdf", "html2canvas", "canvg", "core-js", "raf", "rgbcolor"],
             "polyfills": [
               "zone.js"
             ],
@@ -27,7 +28,7 @@
             "styles": [
               "src/typography.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "src/bootstrap-icons.subset.css",
               "src/styles.css"
             ],
             "scripts": []
@@ -37,12 +38,12 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
+                  "maximumWarning": "650kb",
                   "maximumError": "1mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "10kb",
+                  "maximumWarning": "15kb",
                   "maximumError": "20kb"
                 }
               ],

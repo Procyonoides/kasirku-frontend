@@ -1,8 +1,6 @@
 import { Component, OnInit, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReportService } from '../../core/services/api.service';
-import { RupiahPipe } from '../../shared/pipes';
 // Library export (sekitar 1,4 MB) hanya dimuat saat tombol export diklik, bukan saat halaman Laporan dibuka.
 // Import di bawah hanya untuk tipe dan hilang saat build.
 import type * as ExcelJS from 'exceljs';
@@ -22,8 +20,6 @@ import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner
     selector: 'app-reports',
     imports: [
     FormsModule,
-    RupiahPipe,
-    NgClass,
     ProfitLossComponent,
     TopProductsComponent,
     SalesComponent,
