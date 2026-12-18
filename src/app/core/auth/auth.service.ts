@@ -30,9 +30,10 @@ export class AuthService {
   }
 
   logout(): void {
-    // Hapus data lokal DULU sebelum HTTP call
-    // agar interceptor tidak attach token ke request logout
-    // dan tidak memicu infinite loop 401
+    // Simpan refresh token untuk memberi tahu server sesi mana yang dicabut,
+    // lalu hapus data lokal DULU sebelum HTTP call agar interceptor tidak
+    // attach token ke request logout dan tidak memicu loop 401
+    const refreshToken = localStorage.getItem('refreshToken');
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');
@@ -40,14 +41,18 @@ export class AuthService {
     this.isLoggedIn.set(false);
     this.router.navigate(['/auth/login']);
     // Fire-and-forget: beritahu server (tidak perlu sukses)
-    this.http.post(`${this.apiUrl}/logout`, {}).subscribe({ error: () => {} });
+    this.http.post(`${this.apiUrl}/logout`, { refreshToken }).subscribe({ error: () => {} });
   }
 
   refreshToken(): Observable<any> {
     const refreshToken = localStorage.getItem('refreshToken');
     return this.http.post<any>(`${this.apiUrl}/refresh-token`, { refreshToken }).pipe(
       tap(res => {
-        if (res.success) localStorage.setItem('token', res.data.token);
+        if (res.success) {
+          localStorage.setItem('token', res.data.token);
+          // Refresh token dirotasi server; kalau tidak dikirim (tab lain baru saja merotasi), pakai yang ada
+          if (res.data.refreshToken) localStorage.setItem('refreshToken', res.data.refreshToken);
+        }
       })
     );
   }
@@ -63,20 +68,22 @@ export class AuthService {
 
   private loadUserFromStorage(): void {
     const token = localStorage.getItem('token');
+    const refreshToken = localStorage.getItem('refreshToken');
     const userStr = localStorage.getItem('user');
-    if (token && userStr) {
-      if (token && userStr) {
-        // Cek apakah token sudah expired
-        if (this.isTokenExpired(token)) {
-          // Token expired, hapus semua
-          localStorage.removeItem('token');
-          localStorage.removeItem('refreshToken');
-          localStorage.removeItem('user');
-          return;
-        }
-        this.currentUser.set(JSON.parse(userStr));
-        this.isLoggedIn.set(true);
-      }
+    // Access token boleh sudah kadaluarsa (umurnya pendek): selama refresh token masih berlaku,
+    // interceptor akan memperbaruinya otomatis pada request pertama.
+    const usable = (token && !this.isTokenExpired(token)) || (refreshToken && !this.isTokenExpired(refreshToken));
+    if (!userStr || !usable) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+      return;
+    }
+    try {
+      this.currentUser.set(JSON.parse(userStr));
+      this.isLoggedIn.set(true);
+    } catch {
+      localStorage.removeItem('user');
     }
   }
 
