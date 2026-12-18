@@ -23,6 +23,30 @@
         </div>
       </div>
     </div>
+    <!-- Rincian: Laba Bersih = Laba Kotor - Biaya Operasional + Pendapatan Lain -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-4">
+        <div class="report-stat-card">
+          <div class="rsc-label">Laba Kotor</div>
+          <div class="rsc-value">{{ data.grossProfit | rupiah }}</div>
+          <div class="rsc-sub">Pendapatan - HPP</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="report-stat-card stat-red">
+          <div class="rsc-label">Biaya Operasional</div>
+          <div class="rsc-value">- {{ data.totalExpenses | rupiah }}</div>
+          <div class="rsc-sub">Tanpa pembelian stok (sudah di HPP)</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="report-stat-card stat-green">
+          <div class="rsc-label">Pendapatan Lain</div>
+          <div class="rsc-value">+ {{ data.totalOtherIncome | rupiah }}</div>
+          <div class="rsc-sub">Tanpa modal &amp; pinjaman</div>
+        </div>
+      </div>
+    </div>
   </div>
 }
 
