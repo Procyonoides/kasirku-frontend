@@ -119,9 +119,13 @@ export class ProductFormComponent implements OnInit {
     return Math.round((this.profit / buy) * 100);
   }
 
-  onFileSelected(event: any) {
-    const file = event.target.files[0];
-    if (!file) return;
+  async onFileSelected(event: any) {
+    const original: File | undefined = event.target.files[0];
+    if (!original) return;
+
+    // Foto kamera HP bisa 2 MB+, padahal di kartu produk hanya tampil kecil.
+    // Kecilkan dulu di browser supaya layar kasir cepat memuat semua foto.
+    const file = await this.resizeImage(original).catch(() => original);
 
     this.selectedFile = file;
     const reader = new FileReader();
@@ -129,6 +133,33 @@ export class ProductFormComponent implements OnInit {
       this.imagePreview = e.target.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  // Perkecil gambar ke sisi terpanjang maksimal 800px, simpan sebagai WebP (atau JPEG kalau browser tidak mendukung)
+  private async resizeImage(file: File, maxSize = 800, quality = 0.82): Promise<File> {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+    const width = Math.round(bitmap.width * scale);
+    const height = Math.round(bitmap.height * scale);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.fillStyle = '#ffffff'; // latar putih untuk PNG transparan kalau jatuh ke JPEG
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+
+    const toBlob = (type: string) => new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality));
+    let blob = await toBlob('image/webp');
+    let ext = 'webp';
+    if (!blob || blob.type !== 'image/webp') { blob = await toBlob('image/jpeg'); ext = 'jpg'; }
+    if (!blob || blob.size >= file.size) return file; // hasil tidak lebih kecil: pakai file asli
+
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'produk';
+    return new File([blob], `${baseName}.${ext}`, { type: blob.type });
   }
 
   removeImage() {

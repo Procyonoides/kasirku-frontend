@@ -3,9 +3,14 @@ import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReportService } from '../../core/services/api.service';
 import { RupiahPipe } from '../../shared/pipes';
-import jsPDF from 'jspdf';
-import ExcelJS from 'exceljs';
-import { saveAs } from 'file-saver';
+// Library export (sekitar 1,4 MB) hanya dimuat saat tombol export diklik, bukan saat halaman Laporan dibuka.
+// Import di bawah hanya untuk tipe dan hilang saat build.
+import type * as ExcelJS from 'exceljs';
+const loadExcel = async () => {
+  const [excel, fileSaver] = await Promise.all([import('exceljs'), import('file-saver')]);
+  return { Workbook: (excel.default ?? excel).Workbook, saveAs: fileSaver.saveAs };
+};
+const loadJsPDF = async () => (await import('jspdf')).default;
 import { ProfitLossComponent } from './profit-loss/profit-loss.component';
 import { TopProductsComponent } from './top-products/top-products.component';
 import { SalesComponent } from './sales/sales.component';
@@ -114,6 +119,7 @@ export class ReportsComponent implements OnInit {
   // EXPORT EXCEL (ExcelJS — support full styling)
   // ─────────────────────────────────────────────────────────────────
   async exportExcel() {
+    const { Workbook, saveAs } = await loadExcel();
     let data: any[] = [];
     const sheetName = this.getTabLabel();
 
@@ -175,7 +181,7 @@ export class ReportsComponent implements OnInit {
     const isCashflow = this.activeTab === 'cashflow';
     if (!data.length) return;
 
-    const workbook = new ExcelJS.Workbook();
+    const workbook = new Workbook();
     const worksheet = workbook.addWorksheet(sheetName);
     const headers = Object.keys(data[0]);
     const numCols = headers.length;
@@ -389,7 +395,8 @@ export class ReportsComponent implements OnInit {
   // ─────────────────────────────────────────────────────────────────
   // EXPORT PDF (jsPDF — dengan baris total di setiap tab)
   // ─────────────────────────────────────────────────────────────────
-  exportPDF() {
+  async exportPDF() {
+    const jsPDF = await loadJsPDF();
     const pdf = new jsPDF('p', 'mm', 'a4');
     const pageWidth = pdf.internal.pageSize.getWidth();
     const margin = 14;
@@ -920,8 +927,9 @@ export class ReportsComponent implements OnInit {
   }
 
   async exportAllData() {
+    const { Workbook, saveAs } = await loadExcel();
     this.isExporting = true;
-    const workbook = new ExcelJS.Workbook();
+    const workbook = new Workbook();
     
     // Style konstanta
     const headerFill: ExcelJS.Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A5F' } };
