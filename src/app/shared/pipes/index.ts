@@ -1,4 +1,22 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { environment } from '../../../environments/environment';
+
+// Alamat server backend tanpa akhiran /api (kosong kalau apiUrl relatif, mis. '/api' di production)
+const API_ORIGIN = environment.apiUrl.replace(/\/api\/?$/, '');
+
+/** Foto produk disimpan sebagai path relatif (/uploads/...); ubah menjadi URL ke server backend. */
+export function imageUrl(path: string | null | undefined): string {
+  if (!path) return '';
+  if (/^(https?:|data:|blob:)/.test(path)) return path;
+  return API_ORIGIN + (path.startsWith('/') ? path : '/' + path);
+}
+
+@Pipe({ name: 'imageUrl', standalone: true })
+export class ImageUrlPipe implements PipeTransform {
+  transform(path: string | null | undefined): string {
+    return imageUrl(path);
+  }
+}
 
 @Pipe({ name: 'rupiah', standalone: true })
 export class RupiahPipe implements PipeTransform {

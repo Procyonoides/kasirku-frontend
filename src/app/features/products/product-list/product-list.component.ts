@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ProductService, CategoryService } from '../../../core/services/api.service';
 import { Product, Category } from '../../../shared/models';
-import { RupiahPipe } from '../../../shared/pipes';
+import { RupiahPipe, ImageUrlPipe } from '../../../shared/pipes';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { ToastService } from '../../../core/services/toast.service';
@@ -12,7 +12,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 
 @Component({
     selector: 'app-product-list',
-    imports: [CommonModule, NgClass, RouterLink, FormsModule, RupiahPipe, ConfirmDialogComponent, LoadingSpinnerComponent, PaginationComponent],
+    imports: [CommonModule, NgClass, RouterLink, FormsModule, RupiahPipe, ImageUrlPipe, ConfirmDialogComponent, LoadingSpinnerComponent, PaginationComponent],
     templateUrl: './product-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './product-list.component.css'

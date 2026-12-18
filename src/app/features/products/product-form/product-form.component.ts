@@ -5,6 +5,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductService, CategoryService, UnitService } from '../../../core/services/api.service';
 import { Category, Unit } from '../../../shared/models';
 import { ToastService } from '../../../core/services/toast.service';
+import { imageUrl } from '../../../shared/pipes';
 
 
 @Component({
@@ -96,7 +97,7 @@ export class ProductFormComponent implements OnInit {
           description: p.description
         });
         if (p.image) {
-          this.imagePreview = p.image;
+          this.imagePreview = imageUrl(p.image);
         }
         this.isLoading = false;
       },

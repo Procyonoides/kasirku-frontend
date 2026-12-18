@@ -6,7 +6,7 @@ import { ProductService, CustomerService, TransactionService, CategoryService } 
 import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Product, Customer } from '../../shared/models';
-import { RupiahPipe } from '../../shared/pipes';
+import { RupiahPipe, ImageUrlPipe } from '../../shared/pipes';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ReceiptService } from '../../core/services/receipt.service';
 import { AuthService } from '../../core/auth/auth.service';
@@ -40,7 +40,7 @@ interface HeldCart {
 
 @Component({
     selector: 'app-pos',
-    imports: [FormsModule, RupiahPipe, NgClass, ConfirmDialogComponent],
+    imports: [FormsModule, RupiahPipe, ImageUrlPipe, NgClass, ConfirmDialogComponent],
     templateUrl: './pos.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './pos.component.css'

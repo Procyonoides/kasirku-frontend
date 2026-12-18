@@ -99,7 +99,7 @@
             type="button">
             <!-- Foto atau icon -->
             @if (p.image) {
-              <img [src]="p.image" [alt]="p.name" loading="lazy" decoding="async"
+              <img [src]="p.image | imageUrl" [alt]="p.name" loading="lazy" decoding="async"
                 class="product-card-img" />
             }
             @if (!p.image) {

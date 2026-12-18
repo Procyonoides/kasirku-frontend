@@ -138,7 +138,7 @@
                       <div class="d-flex align-items-center gap-3">
                         <div class="product-img">
                           @if (product.image) {
-                            <img [src]="product.image" loading="lazy" decoding="async"
+                            <img [src]="product.image | imageUrl" loading="lazy" decoding="async"
                               [alt]="product.name"
                               style="width:40px; height:40px; object-fit:cover; border-radius:8px;" />
                           }
