@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { SettingService } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { ReceiptService, ReceiptSize } from '../../core/services/receipt.service';
 import { environment } from '../../../../environments/environment';
 
 @Component({
@@ -17,6 +18,18 @@ import { environment } from '../../../../environments/environment';
 })
 export class SettingsComponent implements OnInit {
   activeTab: 'profile' | 'password' | 'store' | 'appearance' | 'backup' = 'profile';
+
+  // Ukuran struk (disimpan di komputer ini, karena tiap kasir bisa punya printer berbeda)
+  receiptSizes: { value: ReceiptSize; label: string; hint: string }[] = [
+    { value: 'a4', label: 'A4 / Printer biasa', hint: 'Struk lebar dengan tabel' },
+    { value: '80mm', label: 'Thermal 80mm', hint: 'Printer kasir standar' },
+    { value: '58mm', label: 'Thermal 58mm', hint: 'Printer kasir kecil / Bluetooth' },
+  ];
+  get receiptSize(): ReceiptSize { return this.receiptService.getSize(); }
+  setReceiptSize(size: ReceiptSize) {
+    this.receiptService.setSize(size);
+    this.toastService.success('Ukuran struk disimpan', 'Berlaku untuk komputer ini.');
+  }
 
   // Profile form
   profileForm!: FormGroup;
@@ -58,6 +71,7 @@ export class SettingsComponent implements OnInit {
     private settingService: SettingService,
     private toastService: ToastService,
     public themeService: ThemeService,
+    private receiptService: ReceiptService,
     private http: HttpClient
   ) {}
 

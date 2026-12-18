@@ -304,6 +304,24 @@
                                             <div class="small" style="color: var(--text-secondary, #64748b)">Ini adalah contoh tampilan teks dalam card</div>
                                           </div>
                                         </div>
+                                        <!-- Ukuran struk -->
+                                        <div class="mt-4">
+                                          <div class="fw-semibold" style="font-size:15px">
+                                            <i class="bi bi-printer me-2 text-primary" aria-hidden="true"></i>Ukuran Struk
+                                          </div>
+                                          <div class="text-muted mb-2" style="font-size:13px">Disimpan di komputer ini saja, sesuai printer yang terpasang.</div>
+                                          <div class="d-flex flex-column gap-2" role="radiogroup" aria-label="Ukuran struk">
+                                            @for (opt of receiptSizes; track opt.value) {
+                                              <label class="form-check d-flex align-items-center gap-2 mb-0">
+                                                <input class="form-check-input mt-0" type="radio" name="receiptSize"
+                                                  [value]="opt.value" [checked]="receiptSize === opt.value"
+                                                  (change)="setReceiptSize(opt.value)" />
+                                                <span class="fw-semibold" style="font-size:14px">{{ opt.label }}</span>
+                                                <span class="text-muted" style="font-size:12px">· {{ opt.hint }}</span>
+                                              </label>
+                                            }
+                                          </div>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
