@@ -2,6 +2,8 @@
 
   <!-- Sidebar -->
   <aside class="sidebar"
+    id="sidebar"
+    [class.sidebar-overlay]="isSmallScreen() && isSidebarOpen()"
     [style.width]="isSidebarOpen() ? '240px' : '64px'"
     role="navigation"
     [attr.aria-label]="'Navigasi utama'">
@@ -51,8 +53,15 @@
     </footer>
   </aside>
 
+  <!-- Layar kecil: sidebar terbuka melayang; klik area gelap untuk menutup -->
+  @if (isSmallScreen() && isSidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="isSidebarOpen.set(false)" aria-hidden="true"></div>
+  }
+
   <!-- Main Content -->
-  <div class="flex-grow-1 d-flex flex-column" style="min-width: 0; overflow: hidden; height: 100vh;">
+  <div class="flex-grow-1 d-flex flex-column"
+    [style.margin-left]="isSmallScreen() && isSidebarOpen() ? '64px' : null"
+    style="min-width: 0; overflow: hidden; height: 100vh;">
 
     <!-- Topbar -->
     <header class="topbar d-flex align-items-center justify-content-between px-4" role="banner">
@@ -73,7 +82,7 @@
           <span class="topbar-date-text">{{ today | date:'EEEE, d MMMM y' : '' : 'id' }}</span>
           <span class="topbar-divider"></span>
           <i class="bi bi-clock"></i>
-          <span class="topbar-time-text">{{ now | date:'HH:mm:ss' }}</span>
+          <span class="topbar-time-text" #clockEl>{{ formatTime(now) }}</span>
         </div>
 
         <!-- Stock Notification Bell -->
