@@ -325,8 +325,8 @@
                       <i class="bi bi-person-check-fill me-2"></i>
                       <span>{{ selectedCustomer.name }}</span>
                       <span class="text-success small ms-2">{{ maxPoints }} poin</span>
-                      <button class="btn-remove-customer" (click)="clearCustomer()">
-                        <i class="bi bi-x-circle"></i>
+                      <button aria-label="Hapus pilihan pelanggan" title="Hapus pilihan pelanggan" class="btn-remove-customer" (click)="clearCustomer()">
+                        <i aria-hidden="true" class="bi bi-x-circle"></i>
                       </button>
                     </div>
                   }
