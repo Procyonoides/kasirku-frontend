@@ -10,12 +10,13 @@
   font-size: 18px;
   flex-shrink: 0;
 }
+:host-context([data-theme="dark"]) .product-img { background: #1e3a5f; }
 
 .table th {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #64748b;
+  color: var(--text-secondary);
   font-weight: 600;
   border-bottom: 2px solid #e2e8f0;
 }

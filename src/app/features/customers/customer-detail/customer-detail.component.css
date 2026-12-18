@@ -32,7 +32,7 @@
 
 .table th {
   font-size: 12px; text-transform: uppercase;
-  letter-spacing: 0.5px; color: #64748b;
+  letter-spacing: 0.5px; color: var(--text-secondary);
   font-weight: 600; border-bottom: 2px solid #e2e8f0;
 }
 .table td { font-size: 14px; border-color: #f1f5f9; }

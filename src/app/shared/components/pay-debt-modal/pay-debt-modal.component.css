@@ -46,17 +46,17 @@
   border-top: 1px solid #f1f5f9;
 }
 
-[data-theme="dark"] .debt-summary,
-[data-theme="dark"] .pay-history {
+:host-context([data-theme="dark"]) .debt-summary,
+:host-context([data-theme="dark"]) .pay-history {
   background: transparent;
   border-color: #334155;
 }
 
-[data-theme="dark"] .debt-summary-head,
-[data-theme="dark"] .debt-row-remaining {
+:host-context([data-theme="dark"]) .debt-summary-head,
+:host-context([data-theme="dark"]) .debt-row-remaining {
   border-color: #334155;
 }
 
-[data-theme="dark"] .pay-history-item + .pay-history-item {
+:host-context([data-theme="dark"]) .pay-history-item + .pay-history-item {
   border-color: #334155;
 }

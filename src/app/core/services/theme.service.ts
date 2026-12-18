@@ -23,6 +23,9 @@ export class ThemeService {
 
   private apply(theme: Theme) {
     this.isDark.set(theme === 'dark');
+    // data-theme untuk aturan KasirKu sendiri, data-bs-theme untuk mode gelap bawaan Bootstrap
+    // (form, tab, dropdown, tombol tutup, dll. ikut gelap tanpa override manual).
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-bs-theme', theme);
   }
 }

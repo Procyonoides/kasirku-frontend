@@ -86,6 +86,8 @@
 }
 .debt-warning { background: #fef9c3; color: #d97706; }
 .debt-urgent  { background: #fee2e2; color: #dc2626; }
+:host-context([data-theme="dark"]) .debt-warning { background: #422006; color: #fcd34d; }
+:host-context([data-theme="dark"]) .debt-urgent  { background: #450a0a; color: #fca5a5; }
 
 /* Rekap Harian */
 .recap-payment-item { margin-bottom: 14px; }

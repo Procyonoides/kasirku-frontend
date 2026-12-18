@@ -9,6 +9,7 @@
 
 .login-card {
   background: white;
+  color-scheme: light; /* input bawaan browser tetap terang walau mode gelap aktif */
   border-radius: 16px;
   padding: 40px;
   width: 100%;
@@ -134,3 +135,7 @@
   margin-top: 24px;
   color: #94a3b8;
 }
+
+/* Kartu login selalu terang: batalkan warna teks mode gelap global (styles.css) di dalamnya */
+:host-context([data-theme="dark"]) .form-label { color: #374151 !important; }
+:host-context([data-theme="dark"]) .text-muted { color: rgba(33, 37, 41, 0.75) !important; }

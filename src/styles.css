@@ -16,11 +16,15 @@
   --border-color: #e2e8f0;
   --border-light: #f1f5f9;
 
+  --bg-hover: #f8fafc;
+  --bg-accent-soft: #eff6ff;
+
   --shadow-sm: 0 1px 4px rgba(0,0,0,0.08);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
 
   --accent: #2563eb;
   --accent-dark: #1e3a5f;
+  --accent-hover: #1d4ed8;
 }
 
 [data-theme="dark"] {
@@ -38,11 +42,42 @@
   --border-color: #334155;
   --border-light: #293548;
 
+  --bg-hover: #293548;
+  --bg-accent-soft: #1e3a5f;
+
   --shadow-sm: 0 1px 4px rgba(0,0,0,0.3);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
 
   --accent: #3b82f6;
   --accent-dark: #1d4ed8;
+  --accent-hover: #93c5fd;
+}
+
+/* Mode gelap bawaan Bootstrap (data-bs-theme) memakai palet KasirKu, bukan abu-abu Bootstrap.
+   Permukaan komponen (card, modal, dropdown, tab, input) = warna kartu; latar halaman tetap --bg-primary. */
+[data-bs-theme="dark"] {
+  --bs-body-color: #f1f5f9;
+  --bs-body-color-rgb: 241, 245, 249;
+  --bs-body-bg: #1e293b;
+  --bs-body-bg-rgb: 30, 41, 59;
+  --bs-secondary-color: #94a3b8;
+  --bs-secondary-color-rgb: 148, 163, 184;
+  --bs-secondary-bg: #334155;
+  --bs-secondary-bg-rgb: 51, 65, 85;
+  --bs-tertiary-color: #64748b;
+  --bs-tertiary-color-rgb: 100, 116, 139;
+  --bs-tertiary-bg: #293548;
+  --bs-tertiary-bg-rgb: 41, 53, 72;
+  --bs-border-color: #334155;
+  --bs-link-color: #60a5fa;
+  --bs-link-color-rgb: 96, 165, 250;
+  --bs-link-hover-color: #93c5fd;
+  --bs-link-hover-color-rgb: 147, 197, 253;
+}
+/* Checkbox, radio & switch: garis tepi dan knop lebih terang supaya terlihat di latar gelap */
+[data-bs-theme="dark"] .form-check-input:not(:checked) { border-color: #64748b; }
+[data-bs-theme="dark"] .form-switch .form-check-input:not(:checked):not(:focus) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27%2394a3b8%27/%3e%3c/svg%3e");
 }
 
 /* ══════════════════════════════════════════════
@@ -80,6 +115,7 @@
   background: #293548 !important;
   color: var(--text-primary) !important;
   --bs-table-bg: #293548;
+  --bs-table-color: var(--text-primary);
 }
 [data-theme="dark"] .table td,
 [data-theme="dark"] .table th {
@@ -109,14 +145,15 @@
   box-shadow: 0 0 0 3px rgba(59,130,246,0.15) !important;
 }
 
-/* Button outline */
+/* Button outline — lewat variabel Bootstrap supaya keadaan aktif (latar penuh) tetap memakai teks bawaan yang terbaca */
 [data-theme="dark"] .btn-outline-secondary {
-  color: #94a3b8;
-  border-color: #475569;
-}
-[data-theme="dark"] .btn-outline-secondary:hover {
-  background: #334155;
-  color: #f1f5f9;
+  --bs-btn-color: #94a3b8;
+  --bs-btn-border-color: #475569;
+  --bs-btn-hover-bg: #334155;
+  --bs-btn-hover-color: #f1f5f9;
+  --bs-btn-hover-border-color: #475569;
+  --bs-btn-disabled-color: #94a3b8;
+  --bs-btn-disabled-border-color: #475569;
 }
 
 /* Topbar */
@@ -176,20 +213,7 @@
 [data-theme="dark"] .bg-light { background: #293548 !important; }
 [data-theme="dark"] .bg-white { background: var(--bg-card) !important; }
 
-/* Notification dropdown */
-[data-theme="dark"] .notif-dropdown {
-  background: var(--bg-card);
-  border-color: var(--border-color);
-}
-[data-theme="dark"] .notif-header {
-  border-color: var(--border-color);
-}
-[data-theme="dark"] .notif-item:hover { background: #293548; }
-[data-theme="dark"] .notif-footer {
-  border-color: var(--border-color);
-  color: var(--accent);
-}
-[data-theme="dark"] .notif-footer:hover { background: #293548; }
+/* Notification dropdown: warnanya lewat variabel tema di main-layout.component.css */
 
 /* Summary bar */
 [data-theme="dark"] .summary-bar {
@@ -473,6 +497,7 @@ app-reports .table td {
   background: #263348 !important;
 }
 [data-theme="dark"] .product-card-name { color: #e2e8f0 !important; }
+[data-theme="dark"] .product-card-price { color: #60a5fa !important; }
 [data-theme="dark"] .product-card-icon {
   background: linear-gradient(135deg, #1e3a5f, #1e293b) !important;
   color: #93c5fd !important;
@@ -575,11 +600,8 @@ app-reports .table td {
 [data-theme="dark"] [style*="color: #1e3a5f"] { color: #93c5fd !important; }
 
 /* ── Notification (main layout) ── */
-[data-theme="dark"] .notif-item-name { color: #e2e8f0 !important; }
 [data-theme="dark"] .notif-habis { background: #450a0a !important; color: #fca5a5 !important; }
 [data-theme="dark"] .notif-menipis { background: #422006 !important; color: #fcd34d !important; }
-[data-theme="dark"] .notif-item { border-color: #293548 !important; }
-[data-theme="dark"] .notif-empty { color: #94a3b8; }
 
 /* ── Finance / Keuangan ── */
 [data-theme="dark"] .change-display {
@@ -597,24 +619,29 @@ app-reports .table td {
 
 /* ── Button primary & danger in dark ── */
 [data-theme="dark"] .btn-outline-primary {
-  color: #93c5fd;
-  border-color: #3b82f6;
-}
-[data-theme="dark"] .btn-outline-primary:hover {
-  background: #1e3a5f;
-  color: #bfdbfe;
+  --bs-btn-color: #93c5fd;
+  --bs-btn-border-color: #3b82f6;
+  --bs-btn-hover-bg: #1e3a5f;
+  --bs-btn-hover-color: #bfdbfe;
+  --bs-btn-hover-border-color: #3b82f6;
+  --bs-btn-disabled-color: #93c5fd;
+  --bs-btn-disabled-border-color: #3b82f6;
 }
 [data-theme="dark"] .btn-outline-danger {
-  color: #fca5a5;
-  border-color: #dc2626;
+  --bs-btn-color: #fca5a5;
+  --bs-btn-border-color: #dc2626;
+  --bs-btn-hover-border-color: #dc2626;
+  --bs-btn-disabled-color: #fca5a5;
+  --bs-btn-disabled-border-color: #dc2626;
 }
 [data-theme="dark"] .btn-outline-warning {
-  color: #fcd34d;
-  border-color: #d97706;
-}
-[data-theme="dark"] .btn-outline-warning:hover {
-  background: #422006;
-  color: #fde68a;
+  --bs-btn-color: #fcd34d;
+  --bs-btn-border-color: #d97706;
+  --bs-btn-hover-bg: #422006;
+  --bs-btn-hover-color: #fde68a;
+  --bs-btn-hover-border-color: #d97706;
+  --bs-btn-disabled-color: #fcd34d;
+  --bs-btn-disabled-border-color: #d97706;
 }
 
 /* ── Dropdown & Select in dark ── */
@@ -629,11 +656,7 @@ app-reports .table td {
   background: #293548;
 }
 
-/* ── Profit preview ── */
-[data-theme="dark"] .profit-preview {
-  background: #1a2942 !important;
-  border-color: #334155 !important;
-}
+/* Profit preview: lihat product-form.component.css */
 
 /* Hilangkan spinner di input number */
 input[type="number"]::-webkit-outer-spin-button,
