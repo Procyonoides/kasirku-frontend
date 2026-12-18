@@ -1,21 +1,28 @@
 import { Injectable, signal } from '@angular/core';
 
+type Theme = 'light' | 'dark';
+
+/**
+ * Tema terang/gelap. Atribut di <html> sudah dipasang lebih awal oleh skrip kecil di index.html
+ * (supaya tidak berkedip putih saat dimuat); service ini dibuat saat aplikasi start
+ * (provideAppInitializer di app.config.ts) agar tema selalu terpasang di halaman mana pun.
+ */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   isDark = signal<boolean>(false);
 
   constructor() {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'dark') {
-      this.isDark.set(true);
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
+    this.apply(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
   }
 
   toggle() {
-    const next = !this.isDark();
-    this.isDark.set(next);
-    localStorage.setItem('theme', next ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+    const next: Theme = this.isDark() ? 'light' : 'dark';
+    localStorage.setItem('theme', next);
+    this.apply(next);
+  }
+
+  private apply(theme: Theme) {
+    this.isDark.set(theme === 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
   }
 }
